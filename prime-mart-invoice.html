@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Mart - Order Invoice</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#FF6A00;--orange-dark:#D95800;--orange-light:#FFF3EC;--orange-mid:#FFD4B2;
+  --black:#111111;--gray-900:#1A1A1A;--gray-700:#444;--gray-500:#777;--gray-300:#CCC;--gray-100:#F5F5F5;--gray-50:#FAFAFA;
+  --white:#FFFFFF;--green:#16A34A;--red:#DC2626;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.10);--shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --radius:10px;--radius-lg:16px;--radius-xl:24px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#F0F2F5;color:var(--gray-900);min-height:100vh;font-size:14px}
+
+/* NAV */
+nav{background:var(--black);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:34px;height:34px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;letter-spacing:-.5px}
+.nav-title{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:17px;letter-spacing:-.3px}
+.nav-title span{color:var(--orange)}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,106,0,.18)}
+.nav-links a.active{color:var(--orange)}
+
+/* PAGE */
+.page{max-width:900px;margin:0 auto;padding:28px 16px 60px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--gray-900)}
+.page-header h1 span{color:var(--orange)}
+.breadcrumb{font-size:12px;color:var(--gray-500);margin-top:2px}
+.breadcrumb b{color:var(--gray-700)}
+
+/* ACTION BUTTONS */
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.btn svg{width:15px;height:15px;flex-shrink:0}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,106,0,.35)}
+.btn-outline{background:#fff;color:var(--gray-700);border:1.5px solid var(--gray-300)}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-light)}
+.btn-black{background:var(--black);color:#fff}
+.btn-black:hover{background:#333;transform:translateY(-1px)}
+
+/* INVOICE CARD */
+.invoice-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-md);overflow:hidden;border:1px solid rgba(0,0,0,.06)}
+
+/* INVOICE HEADER */
+.inv-header{background:var(--black);padding:32px 36px 28px;position:relative;overflow:hidden}
+.inv-header::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:var(--orange);border-radius:50%;opacity:.07}
+.inv-header::after{content:'';position:absolute;right:60px;bottom:-60px;width:140px;height:140px;background:var(--orange);border-radius:50%;opacity:.05}
+.inv-header-inner{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px;position:relative;z-index:1}
+.company-block{display:flex;align-items:center;gap:16px}
+.company-logo{width:58px;height:58px;background:var(--orange);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;color:#fff;font-size:18px;letter-spacing:-1px;flex-shrink:0;box-shadow:0 4px 16px rgba(255,106,0,.4)}
+.company-info h2{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:22px;letter-spacing:-.5px}
+.company-info h2 span{color:var(--orange)}
+.company-info p{color:rgba(255,255,255,.55);font-size:12px;margin-top:3px;line-height:1.6}
+.inv-title-block{text-align:right}
+.inv-badge{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.8px;margin-bottom:8px}
+.inv-title-block h1{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1}
+.inv-title-block small{color:rgba(255,255,255,.45);font-size:11px;font-weight:500;letter-spacing:.5px}
+
+/* STATUS BAR */
+.status-bar{background:var(--orange);padding:8px 36px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.status-item{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px;font-weight:600}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7}
+
+/* BODY */
+.inv-body{padding:32px 36px}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+@media(max-width:600px){.info-grid{grid-template-columns:1fr}}
+.info-card{background:var(--gray-50);border:1px solid rgba(0,0,0,.07);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden}
+.info-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--orange);border-radius:0 2px 2px 0}
+.info-card-title{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--orange);text-transform:uppercase;margin-bottom:14px;padding-left:4px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.07)}
+.info-row:last-child{border-bottom:none}
+.info-row label{font-size:12px;color:var(--gray-500);font-weight:500}
+.info-row .val{font-size:12.5px;font-weight:600;color:var(--gray-900)}
+.info-row .val.editable{background:transparent;border:none;text-align:right;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--gray-900);width:160px;cursor:text;border-bottom:1.5px dashed transparent;transition:border .2s;outline:none}
+.info-row .val.editable:focus{border-bottom-color:var(--orange)}
+.info-row .val.editable::placeholder{color:var(--gray-300)}
+.doc-type{display:flex;gap:8px;flex-wrap:wrap}
+.doc-type label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;font-weight:600}
+.doc-type input{accent-color:var(--orange);width:14px;height:14px}
+
+/* CUSTOMER SECTION */
+.section-title{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.section-title h3{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:.6px;color:var(--gray-900);text-transform:uppercase}
+.section-title .dot{width:20px;height:3px;background:var(--orange);border-radius:2px}
+.customer-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:28px}
+@media(max-width:640px){.customer-grid{grid-template-columns:1fr}}
+.cust-field{background:var(--gray-50);border:1px solid rgba(0,0,0,.07);border-radius:var(--radius);padding:12px 14px}
+.cust-field label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--orange);margin-bottom:5px}
+.cust-field input,.cust-field textarea{width:100%;background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;color:var(--gray-900);resize:none}
+.cust-field input::placeholder,.cust-field textarea::placeholder{color:var(--gray-300)}
+
+/* TABLE */
+.table-wrap{border-radius:var(--radius-lg);overflow:hidden;border:1px solid rgba(0,0,0,.08);margin-bottom:24px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead tr{background:var(--black)}
+thead th{padding:12px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+thead th:first-child{color:#fff}
+thead th.right{text-align:right}
+thead th.center{text-align:center}
+.col-name{width:30%}
+.col-sku{width:14%}
+.col-qty{width:10%}
+.col-unit{width:15%}
+.col-total{width:15%}
+.col-del{width:7%}
+tbody tr{border-bottom:1px solid rgba(0,0,0,.05);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:nth-child(even){background:var(--gray-50)}
+tbody tr:hover{background:var(--orange-light)}
+td{padding:11px 14px;font-size:13px;color:var(--gray-700)}
+td.right{text-align:right}
+td.center{text-align:center}
+td input{width:100%;background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--gray-900);font-weight:500}
+td input::placeholder{color:var(--gray-300)}
+td input.right{text-align:right}
+td input.center{text-align:center}
+td.total-cell{font-weight:700;color:var(--gray-900)}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--gray-300);padding:4px;border-radius:4px;transition:all .15s;display:flex;align-items:center}
+.del-btn:hover{color:var(--red);background:rgba(220,38,38,.1)}
+.add-row-btn{width:100%;padding:10px;background:none;border:none;cursor:pointer;color:var(--orange);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px dashed rgba(0,0,0,.1);transition:background .15s}
+.add-row-btn:hover{background:var(--orange-light)}
+.add-row-btn svg{width:14px;height:14px}
+
+/* SUMMARY */
+.bottom-grid{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start}
+@media(max-width:640px){.bottom-grid{grid-template-columns:1fr}}
+.notes-area{background:var(--gray-50);border:1px solid rgba(0,0,0,.07);border-radius:var(--radius-lg);padding:18px;height:100%}
+.notes-area label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.notes-area textarea{width:100%;background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;color:var(--gray-700);resize:none;height:90px;line-height:1.6}
+
+.summary-box{background:var(--gray-50);border:1px solid rgba(0,0,0,.07);border-radius:var(--radius-lg);padding:20px;min-width:240px}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.07)}
+.sum-row:last-child{border-bottom:none;padding-top:12px}
+.sum-row label{font-size:12.5px;color:var(--gray-500);font-weight:500}
+.sum-row .amount{font-size:13px;font-weight:600;color:var(--gray-900)}
+.sum-row.discount .amount{color:var(--green)}
+.sum-row.grand{margin-top:4px;border-top:2px solid var(--orange)}
+.sum-row.grand label{font-size:14px;font-weight:800;color:var(--gray-900)}
+.sum-row.grand .amount{font-size:18px;font-weight:800;color:var(--orange);font-family:'Space Grotesk',sans-serif}
+.sum-input{background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--gray-900);text-align:right;width:100px;border-bottom:1.5px dashed transparent;transition:border .2s}
+.sum-input:focus{border-bottom-color:var(--orange)}
+.sum-input.green{color:var(--green)}
+
+/* DIVIDER */
+.inv-divider{height:1px;background:linear-gradient(90deg,var(--orange) 0%,rgba(255,106,0,0) 60%);margin:28px 0;opacity:.2}
+
+/* PAYMENT */
+.payment-block{margin-bottom:28px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.pay-grid{grid-template-columns:1fr}}
+.pay-field{background:var(--gray-50);border:1px solid rgba(0,0,0,.07);border-radius:var(--radius);padding:14px}
+.pay-field label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.pay-field select,.pay-field input{width:100%;background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;color:var(--gray-900);cursor:pointer}
+.status-toggle{display:flex;gap:8px}
+.status-opt{flex:1;padding:7px;border-radius:6px;border:1.5px solid var(--gray-300);font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:all .18s;letter-spacing:.3px}
+.status-opt.paid{color:#fff;background:var(--green);border-color:var(--green)}
+.status-opt.unpaid{color:#fff;background:var(--red);border-color:var(--red)}
+
+/* FOOTER */
+.inv-footer{background:var(--black);padding:28px 36px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;flex-wrap:wrap}
+@media(max-width:580px){.inv-footer{grid-template-columns:1fr}}
+.foot-block{}
+.foot-block h4{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+.sig-line{height:1px;background:rgba(255,255,255,.2);margin-bottom:8px;margin-top:32px}
+.foot-block p{font-size:11px;color:rgba(255,255,255,.45);line-height:1.7}
+.foot-block a{color:rgba(255,255,255,.55);text-decoration:none;font-size:11px;display:block;line-height:2}
+.foot-block a:hover{color:var(--orange)}
+.stamp-box{width:70px;height:70px;border:2px dashed rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:rgba(255,255,255,.2);letter-spacing:.5px;text-align:center;line-height:1.4;margin-top:8px}
+
+/* PRINT */
+@media print{
+  body{background:#fff}
+  nav,.actions,.add-row-btn,.del-btn,.page-header{display:none!important}
+  .page{padding:0;max-width:100%}
+  .invoice-card{box-shadow:none;border:none}
+  .inv-body{padding:24px}
+  .inv-header,.status-bar,.inv-footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  input,textarea,select{border:none!important}
+}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--black);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:16px;height:16px;color:var(--orange)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">PM</div>
+    <span class="nav-title">Prime<span>Mart</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Dashboard</a>
+    <a href="#">Orders</a>
+    <a href="#" class="active">Invoices</a>
+    <a href="#">Products</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Order <span>Invoice</span></h1>
+      <div class="breadcrumb">Dashboard › Orders › <b>Invoice #PM-2025-0042</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="window.print()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print Invoice
+      </button>
+      <button class="btn btn-black" onclick="downloadPDF()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Download PDF
+      </button>
+      <button class="btn btn-primary" onclick="saveInvoice()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Invoice
+      </button>
+    </div>
+  </div>
+
+  <div class="invoice-card" id="invoiceCard">
+
+    <!-- HEADER -->
+    <div class="inv-header">
+      <div class="inv-header-inner">
+        <div class="company-block">
+          <div class="company-logo">PM</div>
+          <div class="company-info">
+            <h2>Prime<span>Mart</span></h2>
+            <p>123 Commerce Street, Karachi, Pakistan<br>+92 300 1234567 &nbsp;·&nbsp; hello@primemart.pk</p>
+          </div>
+        </div>
+        <div class="inv-title-block">
+          <div class="inv-badge">E-COMMERCE</div>
+          <h1>INVOICE</h1>
+          <small>ORDER INVOICE DOCUMENT</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-item"><div class="status-dot"></div>Active Invoice</div>
+      <div class="status-item"><div class="status-dot"></div>Seller: Prime Mart</div>
+      <div class="status-item"><div class="status-dot"></div>Platform: E-Commerce</div>
+      <div class="status-item"><div class="status-dot"></div>Tax: Included</div>
+    </div>
+
+    <!-- BODY -->
+    <div class="inv-body">
+
+      <!-- INFO CARDS -->
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-title">Invoice Details</div>
+          <div class="info-row">
+            <label>Invoice No.</label>
+            <input class="val editable" placeholder="PM-2025-0042" value="PM-2025-0042">
+          </div>
+          <div class="info-row">
+            <label>Order No.</label>
+            <input class="val editable" placeholder="ORD-78291" value="ORD-78291">
+          </div>
+          <div class="info-row">
+            <label>Order Date</label>
+            <input class="val editable" type="date" value="2025-06-08">
+          </div>
+          <div class="info-row">
+            <label>Invoice Date</label>
+            <input class="val editable" type="date" value="2025-06-08">
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Document Info</div>
+          <div class="info-row">
+            <label>Document Type</label>
+            <div class="doc-type">
+              <label><input type="radio" name="doctype" value="original" checked> Original</label>
+              <label><input type="radio" name="doctype" value="copy"> Copy</label>
+            </div>
+          </div>
+          <div class="info-row">
+            <label>Currency</label>
+            <select class="val editable" style="background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--gray-900);cursor:pointer">
+              <option>PKR – Pakistani Rupee</option>
+              <option>USD – US Dollar</option>
+              <option>AED – UAE Dirham</option>
+              <option>SAR – Saudi Riyal</option>
+            </select>
+          </div>
+          <div class="info-row">
+            <label>Tracking No.</label>
+            <input class="val editable" placeholder="TRK-00000000">
+          </div>
+          <div class="info-row">
+            <label>Platform</label>
+            <input class="val editable" placeholder="Daraz / Shopify / Own Store" value="Prime Mart Online">
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER -->
+      <div class="section-title"><div class="dot"></div><h3>Customer Information</h3></div>
+      <div class="customer-grid" style="grid-template-columns:1fr 1fr 2fr">
+        <div class="cust-field">
+          <label>Customer Name</label>
+          <input placeholder="Full name" value="Ahmed Raza Khan">
+        </div>
+        <div class="cust-field">
+          <label>Phone Number</label>
+          <input placeholder="+92 300 0000000" value="+92 321 9876543">
+        </div>
+        <div class="cust-field">
+          <label>Delivery Address</label>
+          <input placeholder="Full delivery address" value="House #12, Street 4, DHA Phase 6, Karachi, Sindh, Pakistan">
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="section-title"><div class="dot"></div><h3>Order Details</h3></div>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col class="col-name">
+            <col class="col-sku">
+            <col class="col-qty">
+            <col class="col-unit">
+            <col class="col-total">
+            <col class="col-del">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>SKU</th>
+              <th class="center">Qty</th>
+              <th class="right">Unit Price</th>
+              <th class="right">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addRow()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Product Row
+        </button>
+      </div>
+
+      <!-- PAYMENT -->
+      <div class="payment-block">
+        <div class="section-title"><div class="dot"></div><h3>Payment Information</h3></div>
+        <div class="pay-grid">
+          <div class="pay-field">
+            <label>Payment Method</label>
+            <select>
+              <option>Cash on Delivery (COD)</option>
+              <option>Bank Transfer</option>
+              <option>JazzCash</option>
+              <option>EasyPaisa</option>
+              <option>Credit / Debit Card</option>
+              <option>Online Payment Gateway</option>
+            </select>
+          </div>
+          <div class="pay-field">
+            <label>Payment Status</label>
+            <div class="status-toggle">
+              <div class="status-opt paid" id="paidBtn" onclick="setPayStatus('paid')">✓ PAID</div>
+              <div class="status-opt" id="unpaidBtn" onclick="setPayStatus('unpaid')" style="color:var(--gray-500);background:transparent;border-color:var(--gray-300)">✗ UNPAID</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY + NOTES -->
+      <div class="bottom-grid">
+        <div class="notes-area">
+          <label>Notes & Terms</label>
+          <textarea placeholder="Add any special instructions, return policy, or thank-you note here...">Thank you for shopping with Prime Mart! Please keep this invoice for your records. For any queries, contact us at hello@primemart.pk or call +92 300 1234567. Returns accepted within 7 days of delivery.</textarea>
+        </div>
+        <div class="summary-box">
+          <div class="sum-row">
+            <label>Subtotal</label>
+            <span class="amount" id="subtotalDisplay">Rs. 0</span>
+          </div>
+          <div class="sum-row">
+            <label>Shipping Fee</label>
+            <span class="amount">Rs. <input class="sum-input" id="shipping" type="number" value="200" min="0" oninput="calcTotal()"></span>
+          </div>
+          <div class="sum-row discount">
+            <label>Discount</label>
+            <span class="amount">− Rs. <input class="sum-input green" id="discount" type="number" value="0" min="0" oninput="calcTotal()"></span>
+          </div>
+          <div class="sum-row grand">
+            <label>Grand Total</label>
+            <span class="amount" id="grandTotal">Rs. 200</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="inv-footer">
+      <div class="foot-block">
+        <h4>Authorized Signature</h4>
+        <div class="sig-line"></div>
+        <p>Authorized by Prime Mart<br>Management</p>
+      </div>
+      <div class="foot-block" style="text-align:center">
+        <h4>Company Stamp</h4>
+        <div style="display:flex;justify-content:center">
+          <div class="stamp-box">PRIME<br>MART<br>STAMP</div>
+        </div>
+      </div>
+      <div class="foot-block" style="text-align:right">
+        <h4>Contact Us</h4>
+        <a href="#">🌐 www.primemart.pk</a>
+        <a href="#">📧 hello@primemart.pk</a>
+        <a href="#">📞 +92 300 1234567</a>
+        <p style="margin-top:8px">123 Commerce Street, Karachi<br>Sindh, Pakistan</p>
+      </div>
+    </div>
+
+  </div><!-- /invoice-card -->
+</div><!-- /page -->
+
+<div class="toast" id="toast">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+  <span id="toastMsg">Invoice saved!</span>
+</div>
+
+<script>
+var rows = [
+  {name:'Prime Mart Wireless Earbuds Pro', sku:'PM-EAR-001', qty:2, price:3500},
+  {name:'USB-C Fast Charging Cable (2m)', sku:'PM-CBL-003', qty:3, price:450},
+  {name:'Tempered Glass Screen Protector', sku:'PM-SCR-007', qty:1, price:299},
+];
+
+function buildRow(r, i){
+  return `<tr id="row-${i}">
+    <td><input placeholder="Product name..." value="${r.name}" oninput="rows[${i}].name=this.value"></td>
+    <td><input placeholder="SKU-000" value="${r.sku}" oninput="rows[${i}].sku=this.value"></td>
+    <td class="center"><input class="center" type="number" min="1" value="${r.qty}" style="width:44px" oninput="rows[${i}].qty=+this.value;calcTotal()"></td>
+    <td class="right"><input class="right" type="number" min="0" value="${r.price}" style="width:80px" oninput="rows[${i}].price=+this.value;calcTotal()"></td>
+    <td class="right total-cell" id="rowTotal-${i}">Rs. ${(r.qty*r.price).toLocaleString()}</td>
+    <td class="center"><button class="del-btn" onclick="delRow(${i})" title="Remove row"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></td>
+  </tr>`;
+}
+
+function renderTable(){
+  var tbody = document.getElementById('tableBody');
+  tbody.innerHTML = rows.map(buildRow).join('');
+  calcTotal();
+}
+
+function addRow(){
+  rows.push({name:'', sku:'', qty:1, price:0});
+  renderTable();
+  // focus last name input
+  var inputs = document.getElementById('tableBody').querySelectorAll('tr:last-child input');
+  if(inputs[0]) inputs[0].focus();
+}
+
+function delRow(i){
+  if(rows.length===1){showToast('At least one row required','warn');return;}
+  rows.splice(i,1);
+  renderTable();
+}
+
+function calcTotal(){
+  var subtotal = rows.reduce(function(s,r){return s+(r.qty*r.price)},0);
+  var ship = parseFloat(document.getElementById('shipping').value)||0;
+  var disc = parseFloat(document.getElementById('discount').value)||0;
+  var grand = subtotal + ship - disc;
+  document.getElementById('subtotalDisplay').textContent = 'Rs. '+subtotal.toLocaleString();
+  document.getElementById('grandTotal').textContent = 'Rs. '+Math.max(0,grand).toLocaleString();
+  // update row totals
+  rows.forEach(function(r,i){
+    var el = document.getElementById('rowTotal-'+i);
+    if(el) el.textContent = 'Rs. '+(r.qty*r.price).toLocaleString();
+  });
+}
+
+function setPayStatus(s){
+  var paid=document.getElementById('paidBtn'), un=document.getElementById('unpaidBtn');
+  if(s==='paid'){
+    paid.className='status-opt paid';
+    un.style.cssText='color:var(--gray-500);background:transparent;border-color:var(--gray-300)';
+    un.className='status-opt';
+  } else {
+    un.className='status-opt unpaid';
+    paid.style.cssText='color:var(--gray-500);background:transparent;border-color:var(--gray-300)';
+    paid.className='status-opt';
+  }
+}
+
+function showToast(msg,type){
+  var t=document.getElementById('toast'), m=document.getElementById('toastMsg');
+  m.textContent=msg||'Done!';
+  t.style.background = type==='warn'?'#DC2626':'var(--black)';
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},2800);
+}
+
+function saveInvoice(){showToast('✓ Invoice saved successfully!');}
+function downloadPDF(){window.print();showToast('PDF ready – use Save as PDF in print dialog');}
+
+renderTable();
+</script>
+</body>
+</html>
